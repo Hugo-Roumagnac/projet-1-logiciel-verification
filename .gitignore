@@ -27,4 +27,7 @@ bin/
 .vscode/
 
 ### Mac OS ###
+.DS_Storeout/
 .DS_Store
+__MACOSX/
+*.class

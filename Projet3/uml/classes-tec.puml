@@ -1,0 +1,181 @@
+@startuml classes-tec
+
+package tec {
+
+  interface Transport <<public>> {
+    + allerArretSuivant()
+  }
+
+  interface Usager <<public>> {
+    + nom() : String
+    + monterDans(t : Transport)
+  }
+
+  interface Bus <<prive paquetage>> {
+    + aPlaceAssise() : boolean
+    + aPlaceDebout() : boolean
+    + demanderPlaceAssise(p : Passager)
+    + demanderPlaceDebout(p : Passager)
+    + demanderChangerEnDebout(p : Passager)
+    + demanderChangerEnAssis(p : Passager)
+    + demanderSortie(p : Passager)
+  }
+
+  interface Passager <<prive paquetage>> {
+    + nom() : String
+    + estDehors() : boolean
+    + estAssis() : boolean
+    + estDebout() : boolean
+    + accepterSortie()
+    + accepterPlaceAssise()
+    + accepterPlaceDebout()
+    + nouvelArret(bus : Bus, numeroArret : int)
+  }
+
+  class Autobus {
+    - jaugeAssis : JaugeNaturel
+    - jaugeDebout : JaugeNaturel
+    - passagers : Passager[]
+    - arret : int
+    + Autobus(nbAssis : int, nbDebout : int)
+    + aPlaceAssise() : boolean
+    + aPlaceDebout() : boolean
+    + demanderPlaceAssise(p : Passager)
+    + demanderPlaceDebout(p : Passager)
+    + demanderChangerEnDebout(p : Passager)
+    + demanderChangerEnAssis(p : Passager)
+    + demanderSortie(p : Passager)
+    + allerArretSuivant()
+    + toString() : String
+  }
+
+  class PassagerStandard {
+    - nom : String
+    - destination : int
+    - etat : EtatPassager
+    + PassagerStandard(nom : String, destination : int)
+    + nom() : String
+    + estDehors() : boolean
+    + estAssis() : boolean
+    + estDebout() : boolean
+    + accepterSortie()
+    + accepterPlaceAssise()
+    + accepterPlaceDebout()
+    + nouvelArret(bus : Bus, numeroArret : int)
+    + monterDans(t : Transport)
+    + toString() : String
+  }
+
+  class JaugeNaturel <<prive paquetage>> {
+    - valeur : long
+    - min : long
+    - max : long
+    + JaugeNaturel(vigieMin : long, vigieMax : long, depart : long)
+    + estRouge() : boolean
+    + estVert() : boolean
+    + estBleu() : boolean
+    + incrementer()
+    + decrementer()
+    + valeur() : long
+    + toString() : String
+  }
+
+  class EtatPassager <<prive paquetage>> {
+    - monEtat : Etat
+    + EtatPassager(e : Etat)
+    + estExterieur() : boolean
+    + estAssis() : boolean
+    + estDebout() : boolean
+    + estInterieur() : boolean
+    + toString() : String
+  }
+
+  enum Etat {
+    ASSIS
+    DEBOUT
+    DEHORS
+  }
+
+  class UsagerInvalideException <<exception controlee>> {
+    + quelUsager : Usager
+    + quelTransport : Transport
+  }
+
+
+  class FauxPassager <<faussaire>> {
+    ~ status : byte
+    ~ message : String
+  }
+
+  class FauxBusVide <<faussaire>> {
+    ~ message : String
+  }
+
+  class FauxBusAssis <<faussaire>> {
+    ~ message : String
+  }
+
+  class FauxBusDebout <<faussaire>> {
+    ~ message : String
+  }
+
+  class FauxBusPlein <<faussaire>> {
+    ~ message : String
+  }
+
+  class AutobusTest <<test>>
+  class PassagerStandardTest <<test>>
+
+  Transport <|.. Autobus
+  Bus <|.. Autobus
+  Usager <|.. PassagerStandard
+  Passager <|.. PassagerStandard
+
+  Autobus --> "0..*" Passager : passagers
+  Autobus *-- "2" JaugeNaturel
+  PassagerStandard *-- "1" EtatPassager : etat
+  EtatPassager +-- Etat
+  Autobus ..> UsagerInvalideException
+  PassagerStandard ..> UsagerInvalideException
+
+  Passager <|.. FauxPassager
+  Usager <|.. FauxPassager
+  Bus <|.. FauxBusVide
+  Bus <|.. FauxBusAssis
+  Bus <|.. FauxBusDebout
+  Bus <|.. FauxBusPlein
+  Transport <|.. FauxBusVide
+  Transport <|.. FauxBusAssis
+  Transport <|.. FauxBusDebout
+  Transport <|.. FauxBusPlein
+
+  AutobusTest ..> Autobus : teste
+  AutobusTest ..> FauxPassager
+  PassagerStandardTest ..> PassagerStandard : teste
+  PassagerStandardTest ..> FauxBusVide
+  PassagerStandardTest ..> FauxBusAssis
+  PassagerStandardTest ..> FauxBusDebout
+  PassagerStandardTest ..> FauxBusPlein
+
+}
+
+note "Interfaces publiques" as N1
+N1 .. Transport
+N1 .. Usager
+
+note "Interfaces privees au paquetage tec" as N2
+N2 .. Bus
+N2 .. Passager
+
+note "Classes privees au paquetage tec" as N3
+N3 .. JaugeNaturel
+N3 .. EtatPassager
+
+note "Faussaires prives au paquetage tec,\nutilises seulement par les tests" as N4
+N4 .. FauxPassager
+N4 .. FauxBusVide
+N4 .. FauxBusAssis
+N4 .. FauxBusDebout
+N4 .. FauxBusPlein
+
+@enduml
