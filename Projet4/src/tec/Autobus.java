@@ -143,7 +143,11 @@ class Autobus implements Transport, Bus {
           if (p instanceof Usager) {
             u = (Usager) p;
           }
-          throw new UsagerInvalideException("arret " + arret + " : " + e.getMessage(), u, this);
+          UsagerInvalideException erreur =
+              new UsagerInvalideException("arret " + arret + " : " + e.getMessage(), u, this);
+          // garde l'exception d'origine (type et pile d'appel) pour le debogage
+          erreur.initCause(e);
+          throw erreur;
         }
       }
     }

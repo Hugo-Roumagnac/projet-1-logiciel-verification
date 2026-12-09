@@ -86,13 +86,16 @@ class PassagerStandard implements Usager, Passager {
   }
 
   /**
-   * @throws IllegalArgumentException si bus est null
+   * @throws IllegalArgumentException si bus est null ou numeroArret &lt;= 0
    * @throws IllegalStateException si le passager est dehors, ou si l'arret
    *         de destination est deja depasse
    */
   public void nouvelArret(Bus bus, int numeroArret) {
     if (bus == null) {
       throw new IllegalArgumentException("bus null");
+    }
+    if (numeroArret <= 0) {
+      throw new IllegalArgumentException("numero d'arret invalide : " + numeroArret);
     }
     if (estDehors()) {
       throw new IllegalStateException(nom + " est prevenu d'un arret alors qu'il est dehors");
@@ -125,7 +128,11 @@ class PassagerStandard implements Usager, Passager {
         b.demanderPlaceDebout(this);
       }
     } catch (RuntimeException e) {
-      throw new UsagerInvalideException(nom + " ne peut pas monter : " + e.getMessage(), this, t);
+      UsagerInvalideException erreur =
+          new UsagerInvalideException(nom + " ne peut pas monter : " + e.getMessage(), this, t);
+      // garde l'exception d'origine (type et pile d'appel) pour le debogage
+      erreur.initCause(e);
+      throw erreur;
     }
   }
 

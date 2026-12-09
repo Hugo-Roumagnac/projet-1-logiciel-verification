@@ -152,6 +152,7 @@ public class AutobusExceptionTest {
       assertEquals(":nouvelArret 1:", p.message);
       assertSame(serenity, e.quelTransport);
       assertSame(p, e.quelUsager);
+      assertTrue(e.getCause() instanceof IllegalStateException);
     }
   }
 }

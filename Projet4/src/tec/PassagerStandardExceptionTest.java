@@ -71,6 +71,20 @@ public class PassagerStandardExceptionTest {
   }
 
   @Test
+  public void testNouvelArretNumeroInvalide() {
+    PassagerStandard kaylee = new PassagerStandard("Kaylee", 5);
+    FauxBusVide bus = new FauxBusVide();
+    kaylee.accepterPlaceAssise();
+    try {
+      kaylee.nouvelArret(bus, 0);
+      fail("numero d'arret nul : IllegalArgumentException attendue");
+    } catch (IllegalArgumentException e) {
+      assertEquals("???", bus.message);
+      assertTrue(kaylee.estAssis());
+    }
+  }
+
+  @Test
   public void testNouvelArretPassagerDehors() {
     PassagerStandard kaylee = new PassagerStandard("Kaylee", 5);
     FauxBusVide bus = new FauxBusVide();
@@ -108,6 +122,7 @@ public class PassagerStandardExceptionTest {
     } catch (UsagerInvalideException e) {
       assertSame(kaylee, e.quelUsager);
       assertSame(t, e.quelTransport);
+      assertTrue(e.getCause() instanceof ClassCastException);
       assertTrue(kaylee.estDehors());
     }
   }
@@ -147,6 +162,7 @@ public class PassagerStandardExceptionTest {
       fail("bus en erreur : UsagerInvalideException attendue");
     } catch (UsagerInvalideException e) {
       assertEquals(":demanderPlaceAssise:", bus.message);
+      assertTrue(e.getCause() instanceof IllegalStateException);
       assertTrue(kaylee.estDehors());
     }
   }

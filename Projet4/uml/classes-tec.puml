@@ -1,14 +1,24 @@
 @startuml classes-tec
+' Partie 4 : Autobus et PassagerStandard prives au paquetage,
+' FabriqueTec seule classe publique, gestion des erreurs par exceptions.
+skinparam classAttributeIconSize 0
 
 package tec {
 
   interface Transport <<public>> {
-    + allerArretSuivant()
+    + allerArretSuivant() {throws UsagerInvalideException}
   }
 
   interface Usager <<public>> {
     + nom() : String
-    + monterDans(t : Transport)
+    + monterDans(t : Transport) {throws UsagerInvalideException}
+  }
+
+  class FabriqueTec <<public>> {
+    + {static} faireAutobus(nbAssis : int, nbDebout : int) : Transport
+    + {static} faireAutobus(nbPlace : int) : Transport
+    + {static} fairePassagerStandard(nom : String, destination : int) : Usager
+    + {static} fairePassagerStandard(destination : int) : Usager
   }
 
   interface Bus <<prive paquetage>> {
@@ -32,12 +42,13 @@ package tec {
     + nouvelArret(bus : Bus, numeroArret : int)
   }
 
-  class Autobus {
+  class Autobus <<prive paquetage>> {
     - jaugeAssis : JaugeNaturel
     - jaugeDebout : JaugeNaturel
     - passagers : Passager[]
     - arret : int
     + Autobus(nbAssis : int, nbDebout : int)
+    + Autobus(nbPlace : int)
     + aPlaceAssise() : boolean
     + aPlaceDebout() : boolean
     + demanderPlaceAssise(p : Passager)
@@ -46,14 +57,19 @@ package tec {
     + demanderChangerEnAssis(p : Passager)
     + demanderSortie(p : Passager)
     + allerArretSuivant()
+    - verifierEntree(p : Passager)
+    - verifierPresent(p : Passager) : int
+    - indice(p : Passager) : int
+    - ajouter(p : Passager)
     + toString() : String
   }
 
-  class PassagerStandard {
+  class PassagerStandard <<prive paquetage>> {
     - nom : String
     - destination : int
     - etat : EtatPassager
     + PassagerStandard(nom : String, destination : int)
+    + PassagerStandard(destination : int)
     + nom() : String
     + estDehors() : boolean
     + estAssis() : boolean
@@ -123,8 +139,16 @@ package tec {
     ~ message : String
   }
 
+  class FauxBusErreur <<faussaire>> {
+    ~ message : String
+  }
+  class FauxPassagerErreur <<faussaire>>
+  class FauxTransport <<faussaire>>
+
   class AutobusTest <<test>>
+  class AutobusExceptionTest <<test>>
   class PassagerStandardTest <<test>>
+  class PassagerStandardExceptionTest <<test>>
 
   Transport <|.. Autobus
   Bus <|.. Autobus
@@ -135,8 +159,10 @@ package tec {
   Autobus *-- "2" JaugeNaturel
   PassagerStandard *-- "1" EtatPassager : etat
   EtatPassager +-- Etat
-  Autobus ..> UsagerInvalideException
-  PassagerStandard ..> UsagerInvalideException
+  Autobus ..> UsagerInvalideException : leve
+  PassagerStandard ..> UsagerInvalideException : leve
+  FabriqueTec ..> Autobus : cree
+  FabriqueTec ..> PassagerStandard : cree
 
   Passager <|.. FauxPassager
   Usager <|.. FauxPassager
@@ -148,6 +174,10 @@ package tec {
   Transport <|.. FauxBusAssis
   Transport <|.. FauxBusDebout
   Transport <|.. FauxBusPlein
+  Bus <|.. FauxBusErreur
+  Transport <|.. FauxBusErreur
+  Transport <|.. FauxTransport
+  FauxPassager <|-- FauxPassagerErreur
 
   AutobusTest ..> Autobus : teste
   AutobusTest ..> FauxPassager
@@ -156,20 +186,31 @@ package tec {
   PassagerStandardTest ..> FauxBusAssis
   PassagerStandardTest ..> FauxBusDebout
   PassagerStandardTest ..> FauxBusPlein
+  AutobusExceptionTest ..> Autobus : teste
+  AutobusExceptionTest ..> FauxPassager
+  AutobusExceptionTest ..> FauxPassagerErreur
+  PassagerStandardExceptionTest ..> PassagerStandard : teste
+  PassagerStandardExceptionTest ..> FauxBusVide
+  PassagerStandardExceptionTest ..> FauxBusErreur
+  PassagerStandardExceptionTest ..> FauxTransport
 
 }
 
-note "Interfaces publiques" as N1
+note "Seuls types visibles par le client :\nTransport, Usager, FabriqueTec\net UsagerInvalideException" as N1
 N1 .. Transport
 N1 .. Usager
+N1 .. FabriqueTec
 
 note "Interfaces privees au paquetage tec" as N2
 N2 .. Bus
 N2 .. Passager
 
-note "Classes privees au paquetage tec" as N3
-N3 .. JaugeNaturel
-N3 .. EtatPassager
+note "Classes privees au paquetage tec.\nLe client les obtient par FabriqueTec" as N3
+N3 .. Autobus
+N3 .. PassagerStandard
+
+note "Les exceptions non controlees sont\ncapturees dans monterDans() et\nallerArretSuivant() puis remplacees\npar UsagerInvalideException" as N5
+N5 .. UsagerInvalideException
 
 note "Faussaires prives au paquetage tec,\nutilises seulement par les tests" as N4
 N4 .. FauxPassager
@@ -177,5 +218,8 @@ N4 .. FauxBusVide
 N4 .. FauxBusAssis
 N4 .. FauxBusDebout
 N4 .. FauxBusPlein
+N4 .. FauxBusErreur
+N4 .. FauxPassagerErreur
+N4 .. FauxTransport
 
 @enduml
