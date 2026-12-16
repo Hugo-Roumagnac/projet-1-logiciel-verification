@@ -1,0 +1,234 @@
+@startuml classes-tec
+' Partie 5 : classe de base abstraite PassagerAbstrait, trois caracteres
+' de passager et factorisation des tests.
+skinparam classAttributeIconSize 0
+
+package tec {
+
+  interface Transport <<public>> {
+    + allerArretSuivant() {throws UsagerInvalideException}
+  }
+
+  interface Usager <<public>> {
+    + nom() : String
+    + monterDans(t : Transport) {throws UsagerInvalideException}
+  }
+
+  class FabriqueTec <<public>> {
+    + {static} faireAutobus(nbAssis : int, nbDebout : int) : Transport
+    + {static} faireAutobus(nbPlace : int) : Transport
+    + {static} fairePassagerStandard(nom : String, destination : int) : Usager
+    + {static} fairePassagerStandard(destination : int) : Usager
+    + {static} fairePassagerStresse(nom : String, destination : int) : Usager
+    + {static} fairePassagerLunatique(nom : String, destination : int) : Usager
+  }
+
+  interface Bus <<prive paquetage>> {
+    + aPlaceAssise() : boolean
+    + aPlaceDebout() : boolean
+    + demanderPlaceAssise(p : Passager)
+    + demanderPlaceDebout(p : Passager)
+    + demanderChangerEnDebout(p : Passager)
+    + demanderChangerEnAssis(p : Passager)
+    + demanderSortie(p : Passager)
+  }
+
+  interface Passager <<prive paquetage>> {
+    + nom() : String
+    + estDehors() : boolean
+    + estAssis() : boolean
+    + estDebout() : boolean
+    + accepterSortie()
+    + accepterPlaceAssise()
+    + accepterPlaceDebout()
+    + nouvelArret(bus : Bus, numeroArret : int)
+  }
+
+  class Autobus <<prive paquetage>> {
+    - jaugeAssis : JaugeNaturel
+    - jaugeDebout : JaugeNaturel
+    - passagers : Passager[]
+    - arret : int
+    + Autobus(nbAssis : int, nbDebout : int)
+    + Autobus(nbPlace : int)
+    + aPlaceAssise() : boolean
+    + aPlaceDebout() : boolean
+    + demanderPlaceAssise(p : Passager)
+    + demanderPlaceDebout(p : Passager)
+    + demanderChangerEnDebout(p : Passager)
+    + demanderChangerEnAssis(p : Passager)
+    + demanderSortie(p : Passager)
+    + allerArretSuivant()
+    - verifierEntree(p : Passager)
+    - verifierPresent(p : Passager) : int
+    - indice(p : Passager) : int
+    - ajouter(p : Passager)
+    + toString() : String
+  }
+
+  abstract class PassagerAbstrait <<prive paquetage>> {
+    - nom : String
+    - destination : int
+    - etat : EtatPassager
+    # PassagerAbstrait(nom : String, destination : int)
+    # destination() : int {final}
+    + nom() : String {final}
+    + estDehors() : boolean {final}
+    + estAssis() : boolean {final}
+    + estDebout() : boolean {final}
+    + accepterSortie() {final}
+    + accepterPlaceAssise() {final}
+    + accepterPlaceDebout() {final}
+    + nouvelArret(bus : Bus, numeroArret : int) {final}
+    + monterDans(t : Transport) {final}
+    # {abstract} choixPlaceMontee(b : Bus)
+    # {abstract} choixChangerPlace(b : Bus, arret : int)
+    + toString() : String {final}
+  }
+
+  class PassagerStandard <<final>> {
+    + PassagerStandard(nom : String, destination : int)
+    + PassagerStandard(destination : int)
+    # choixPlaceMontee(b : Bus)
+    # choixChangerPlace(b : Bus, arret : int)
+  }
+
+  class PassagerStresse <<final>> {
+    + PassagerStresse(nom : String, destination : int)
+    # choixPlaceMontee(b : Bus)
+    # choixChangerPlace(b : Bus, arret : int)
+  }
+
+  class PassagerLunatique <<final>> {
+    + PassagerLunatique(nom : String, destination : int)
+    # choixPlaceMontee(b : Bus)
+    # choixChangerPlace(b : Bus, arret : int)
+  }
+
+  class JaugeNaturel <<prive paquetage>> {
+    - valeur : long
+    - min : long
+    - max : long
+    + JaugeNaturel(vigieMin : long, vigieMax : long, depart : long)
+    + estRouge() : boolean
+    + estVert() : boolean
+    + estBleu() : boolean
+    + incrementer()
+    + decrementer()
+    + valeur() : long
+    + toString() : String
+  }
+
+  class EtatPassager <<prive paquetage>> {
+    - monEtat : Etat
+    + EtatPassager(e : Etat)
+    + estExterieur() : boolean
+    + estAssis() : boolean
+    + estDebout() : boolean
+    + estInterieur() : boolean
+    + toString() : String
+  }
+
+  enum Etat {
+    ASSIS
+    DEBOUT
+    DEHORS
+  }
+
+  class UsagerInvalideException <<exception controlee>> {
+    + quelUsager : Usager
+    + quelTransport : Transport
+  }
+
+  class FauxPassager <<faussaire>> {
+    ~ status : byte
+    ~ message : String
+  }
+  class FauxPassagerErreur <<faussaire>>
+  class FauxBusVide <<faussaire>>
+  class FauxBusAssis <<faussaire>>
+  class FauxBusDebout <<faussaire>>
+  class FauxBusPlein <<faussaire>>
+  class FauxBusErreur <<faussaire>>
+  class FauxTransport <<faussaire>>
+
+  abstract class PassagerAbstraitTest <<test>> {
+    # {abstract} creerPassager(nom : String, destination : int) : PassagerAbstrait
+  }
+  class PassagerStandardTest <<test>> {
+    # creerPassager(nom : String, destination : int) : PassagerAbstrait
+  }
+  class PassagerStresseTest <<test>> {
+    # creerPassager(nom : String, destination : int) : PassagerAbstrait
+  }
+  class PassagerLunatiqueTest <<test>> {
+    # creerPassager(nom : String, destination : int) : PassagerAbstrait
+  }
+  class AutobusTest <<test>>
+  class AutobusExceptionTest <<test>>
+
+  Transport <|.. Autobus
+  Bus <|.. Autobus
+  Usager <|.. PassagerAbstrait
+  Passager <|.. PassagerAbstrait
+  PassagerAbstrait <|-- PassagerStandard
+  PassagerAbstrait <|-- PassagerStresse
+  PassagerAbstrait <|-- PassagerLunatique
+
+  Autobus --> "0..*" Passager : passagers
+  Autobus *-- "2" JaugeNaturel
+  PassagerAbstrait *-- "1" EtatPassager : etat
+  EtatPassager +-- Etat
+  Autobus ..> UsagerInvalideException : leve
+  PassagerAbstrait ..> UsagerInvalideException : leve
+  FabriqueTec ..> Autobus : cree
+  FabriqueTec ..> PassagerStandard : cree
+  FabriqueTec ..> PassagerStresse : cree
+  FabriqueTec ..> PassagerLunatique : cree
+
+  Passager <|.. FauxPassager
+  Usager <|.. FauxPassager
+  FauxPassager <|-- FauxPassagerErreur
+  Bus <|.. FauxBusVide
+  Bus <|.. FauxBusAssis
+  Bus <|.. FauxBusDebout
+  Bus <|.. FauxBusPlein
+  Bus <|.. FauxBusErreur
+  Transport <|.. FauxBusVide
+  Transport <|.. FauxBusAssis
+  Transport <|.. FauxBusDebout
+  Transport <|.. FauxBusPlein
+  Transport <|.. FauxBusErreur
+  Transport <|.. FauxTransport
+
+  PassagerAbstraitTest <|-- PassagerStandardTest
+  PassagerAbstraitTest <|-- PassagerStresseTest
+  PassagerAbstraitTest <|-- PassagerLunatiqueTest
+  PassagerAbstraitTest ..> PassagerAbstrait : teste
+  PassagerAbstraitTest ..> FauxBusVide
+  PassagerAbstraitTest ..> FauxBusPlein
+  PassagerAbstraitTest ..> FauxBusErreur
+  PassagerAbstraitTest ..> FauxTransport
+  PassagerStandardTest ..> PassagerStandard : cree
+  PassagerStresseTest ..> PassagerStresse : cree
+  PassagerLunatiqueTest ..> PassagerLunatique : cree
+  AutobusTest ..> Autobus : teste
+  AutobusTest ..> FauxPassager
+  AutobusExceptionTest ..> Autobus : teste
+  AutobusExceptionTest ..> FauxPassager
+  AutobusExceptionTest ..> FauxPassagerErreur
+}
+
+note "Seuls types visibles par le client :\nTransport, Usager, FabriqueTec\net UsagerInvalideException" as N1
+N1 .. FabriqueTec
+
+note "monterDans() et nouvelArret() sont des\npatrons de methode : code commun puis\nappel des methodes socles abstraites\nchoixPlaceMontee() et choixChangerPlace()" as N2
+N2 .. PassagerAbstrait
+
+note "Chaque caractere ne redefinit que\nles deux methodes socles" as N3
+N3 .. PassagerStresse
+
+note "creerPassager() est une methode de\nfabrication : les tests communs sont\nexecutes pour chaque caractere" as N4
+N4 .. PassagerAbstraitTest
+
+@enduml
